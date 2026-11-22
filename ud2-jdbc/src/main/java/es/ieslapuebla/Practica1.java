@@ -1,26 +1,86 @@
 package es.ieslapuebla;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 public class Practica1 {
     static void main(String[] args) {
-        int opcion;
-        do {
-            opcion = ES.leeEntero(cadenaMenu(), 0, 5);
-            switch (opcion) {
-                case 1 -> mostrarPersonajes();
-                case 2 -> mostrarNaves();
-                case 3 -> insertarNave();
-                case 4 -> editarNave();
-                case 5 -> consultarPilotosEnUnAnio();
-                case 0 -> System.out.println("Saliendo...");
-            }
-        } while (opcion != 0);
+//        int opcion;
+//        do {
+//            opcion = ES.leeEntero(cadenaMenu(), 0, 5);
+//            switch (opcion) {
+//                case 1 -> mostrarPersonajes();
+//                case 2 -> mostrarNaves();
+//                case 3 -> insertarNave();
+//                case 4 -> editarNave();
+//                case 5 -> consultarPilotosEnUnAnio();
+//                case 0 -> System.out.println("Saliendo...");
+//            }
+//        } while (opcion != 0);
+
+        //mostrarResumenAbatidos(1);
+
+        //mostrarNavesDePersonaje(1);
+        insertarMision(1,1, LocalDate.of(2026,01,01), LocalDate.of(2026,02,01),"Objetivo", false);
     }
+
+    public static void insertarMision(int idPersonaje, int idNave, LocalDate fechaInicio, LocalDate fechaFin, String objetivo, boolean exito) {
+        String sql = "{ CALL sp_insertar_mision(?, ?, ?, ?, ?, ?, ?) }";
+        try (Connection con = ConexionBD.getConnection();
+             CallableStatement cs = con.prepareCall(sql)){
+            cs.setInt(1, idPersonaje);
+            cs.setInt(2, idNave);
+            cs.setObject(3, fechaInicio);
+            cs.setObject(4, fechaFin);
+            cs.setString(5, objetivo);
+            cs.setBoolean(6, exito);
+            cs.registerOutParameter(7, Types.INTEGER);
+            cs.execute();
+            int idMision = cs.getInt(7);
+            System.out.println("La id es " + idMision);
+        } catch (SQLException e) {
+            System.out.println("No se pudo insertar la misión: " + e.getMessage());
+        }
+    }
+
+    public static void mostrarNavesDePersonaje(int idPersonaje) {
+        String sql = "{ CALL sp_naves_de_personaje(?) }";
+        try (Connection con = ConexionBD.getConnection();
+             CallableStatement cs = con.prepareCall(sql)) {
+            cs.setInt(1, 1);
+            try (ResultSet rs = cs.executeQuery()) {
+                while (rs.next()) {
+                    System.out.println(rs.getString("descripcion") + " | " + rs.getObject("fecha", LocalDateTime.class) + " | " + rs.getInt("naves_abatidas"));
+                }
+            }
+        } catch (SQLException e) {
+
+        }
+    }
+
+    public static void mostrarResumenAbatidos(int idPersonaje) {
+        String sql = "{ CALL sp_resumen_abatidos(?, ?, ?) }";
+        try (Connection con = ConexionBD.getConnection();
+             CallableStatement cs = con.prepareCall(sql)) {
+            // 1) Parámetro IN
+            cs.setInt(1, idPersonaje);
+            // 2) Parámetros OUT: se registran ANTES de ejecutar
+            cs.registerOutParameter(2, Types.INTEGER); // p_total
+            cs.registerOutParameter(3, Types.VARCHAR); // p_mensaje
+            // 3) Ejecutar
+            cs.execute();
+            // 4) Leer los parámetros OUT
+            int total = cs.getInt(2);
+            String mensaje = cs.getString(3);
+            System.out.println("El personaje " + idPersonaje + " ha abatido "
+                    + total + " naves.");
+            System.out.println("Comentario: " + mensaje);
+        } catch (SQLException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+
 
     static void mostrarPersonajes() {
         try(Connection con = ConexionBD.getConnection()) {
