@@ -1,4 +1,4 @@
-package es.ieslapuebla;
+package es.ieslapuebla.utilidades;
 
 import java.util.Scanner;
 

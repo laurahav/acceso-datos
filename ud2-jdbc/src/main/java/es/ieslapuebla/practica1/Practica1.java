@@ -1,4 +1,7 @@
-package es.ieslapuebla;
+package es.ieslapuebla.practica1;
+
+import es.ieslapuebla.utilidades.ConexionBD;
+import es.ieslapuebla.utilidades.ES;
 
 import java.sql.*;
 import java.time.LocalDate;
@@ -6,23 +9,19 @@ import java.time.LocalDateTime;
 
 public class Practica1 {
     static void main(String[] args) {
-//        int opcion;
-//        do {
-//            opcion = ES.leeEntero(cadenaMenu(), 0, 5);
-//            switch (opcion) {
-//                case 1 -> mostrarPersonajes();
-//                case 2 -> mostrarNaves();
-//                case 3 -> insertarNave();
-//                case 4 -> editarNave();
-//                case 5 -> consultarPilotosEnUnAnio();
-//                case 0 -> System.out.println("Saliendo...");
-//            }
-//        } while (opcion != 0);
+        int opcion;
+        do {
+            opcion = ES.leeEntero(cadenaMenu(), 0, 5);
+            switch (opcion) {
+                case 1 -> mostrarPersonajes();
+                case 2 -> mostrarNaves();
+                case 3 -> insertarNave();
+                case 4 -> editarNave();
+                case 5 -> consultarPilotosEnUnAnio();
+                case 0 -> System.out.println("Saliendo...");
+            }
+        } while (opcion != 0);
 
-        //mostrarResumenAbatidos(1);
-
-        //mostrarNavesDePersonaje(1);
-        insertarMision(1,1, LocalDate.of(2026,01,01), LocalDate.of(2026,02,01),"Objetivo", false);
     }
 
     public static void insertarMision(int idPersonaje, int idNave, LocalDate fechaInicio, LocalDate fechaFin, String objetivo, boolean exito) {
@@ -188,6 +187,23 @@ public class Practica1 {
         } catch (SQLException e) {
             System.out.println("Ha ocurrido un error de conexión: " + e.getMessage());
         }
+    }
+
+    public static void registrarPilotaje(int idPersonaje, int idNave, LocalDate fecha, int navesAbatidas) {
+        String sql = "INSERT INTO pilota (id_personaje, id_nave, fecha, naves_abatidas) VALUES (?, ?, ?, ?)";
+        try (Connection con = ConexionBD.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, idPersonaje);
+            ps.setInt(2, idNave);
+            ps.setObject(3, fecha.atStartOfDay());
+            ps.setInt(4, navesAbatidas);
+            ps.executeUpdate();
+            System.out.println("Pilotaje registrado.");
+        } catch (SQLException e) {
+            System.out.println("Error: " + e.getMessage());
+            System.out.println(" SQLState: " + e.getSQLState() + " | código: " + e.getErrorCode());
+        }
+
     }
 
     static String cadenaMenu() {

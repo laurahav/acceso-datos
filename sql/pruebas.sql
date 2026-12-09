@@ -23,3 +23,21 @@ CALL sp_naves_de_personaje(1);
 
 
 
+
+
+
+
+-- TRIGGERS --
+
+INSERT INTO pilota VALUES (3, 2, '2023-01-10', -5);
+INSERT INTO pilota VALUES (3, 2, '2099-01-10', 1);
+INSERT INTO pilota VALUES (3, 2, '2023-01-10', 1);
+
+DELETE FROM personaje WHERE id_personaje = 12;
+
+SELECT * FROM personaje;
+
+
+UPDATE nave SET motores = 5 WHERE id_nave = 2;
+
+SELECT * FROM nave_log;
